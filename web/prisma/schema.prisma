@@ -217,6 +217,10 @@ model Publicacion {
   fechaVencimiento DateTime?
   vistas           Int               @default(0)
   avisoVencimiento Int               @default(0) // 0=ninguno, 90=aviso dia 90, 99=aviso dia 99
+  fechaAviso10     DateTime?         // cuándo se envió el aviso de 10 días (ciclo actual)
+  fechaAviso1      DateTime?         // cuándo se envió el aviso de 1 día (ciclo actual)
+  renovaciones     Int               @default(0) // cuántas veces renovó el dueño
+  fechaUltimaRenovacion DateTime?    // cuándo renovó por última vez
 
   moderaciones     Moderacion[]
   leads            Lead[]

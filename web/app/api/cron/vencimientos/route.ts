@@ -29,7 +29,7 @@ export async function GET(req: Request) {
   });
   for (const p of d99) {
     await notificarVencimiento(p.valuacionId, 1).catch(() => {});
-    await prisma.publicacion.update({ where: { id: p.id }, data: { avisoVencimiento: 99 } });
+    await prisma.publicacion.update({ where: { id: p.id }, data: { avisoVencimiento: 99, fechaAviso1: new Date() } });
   }
 
   // Día 90 (vence en ≤10 días)
@@ -39,7 +39,7 @@ export async function GET(req: Request) {
   });
   for (const p of d90) {
     await notificarVencimiento(p.valuacionId, 10).catch(() => {});
-    await prisma.publicacion.update({ where: { id: p.id }, data: { avisoVencimiento: 90 } });
+    await prisma.publicacion.update({ where: { id: p.id }, data: { avisoVencimiento: 90, fechaAviso10: new Date() } });
   }
 
   // Expirar las vencidas

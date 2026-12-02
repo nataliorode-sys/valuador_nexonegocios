@@ -41,6 +41,10 @@ export async function renovarConToken(
     data: {
       fechaVencimiento: hasta,
       avisoVencimiento: 0, // reinicia el ciclo de avisos
+      fechaAviso10: null, // ciclo nuevo: se limpian los avisos del anterior
+      fechaAviso1: null,
+      renovaciones: { increment: 1 },
+      fechaUltimaRenovacion: now,
       // Reactiva solo si estaba vencida; respeta una pausa hecha por el dueño.
       estadoPub: pub.estadoPub === "VENCIDA" ? "PUBLICADA" : pub.estadoPub,
     },
