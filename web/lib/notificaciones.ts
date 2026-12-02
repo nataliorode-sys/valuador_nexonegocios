@@ -2,6 +2,7 @@
 import { prisma } from "@/lib/prisma";
 import { enviarEmail, layout } from "@/lib/email";
 import { baseUrl } from "@/lib/seo";
+import { firmarTokenRenovacion } from "@/lib/renovarToken";
 
 const APP = process.env.APP_BASE_URL ? baseUrl() : "";
 
@@ -85,15 +86,54 @@ export async function notificarPagoAprobado(valuacionId: string): Promise<void> 
   });
 }
 
-/** Aviso de vencimiento (día 90 = 10 días restantes, día 99 = 1 día). */
+/**
+ * Aviso de vencimiento (día 90 = 10 días restantes, día 99 = 1 día). Incluye un
+ * resumen de desempeño (vistas + consultas), recomendaciones y un botón para
+ * renovar la publicación gratis en un clic (token firmado, sin login).
+ */
 export async function notificarVencimiento(valuacionId: string, dias: number): Promise<void> {
-  const val = await prisma.valuacion.findUnique({ where: { id: valuacionId }, include: { user: true, publicacion: true } });
-  if (!val) return;
+  const val = await prisma.valuacion.findUnique({
+    where: { id: valuacionId },
+    include: { user: true, publicacion: { include: { _count: { select: { leads: true } } } } },
+  });
+  if (!val || !val.publicacion) return;
+  const pub = val.publicacion;
+  const vistas = pub.vistas;
+  const consultas = pub._count.leads;
+
+  const base = baseUrl();
+  const renovarUrl = `${base}/renovar/${firmarTokenRenovacion(pub.id)}`;
+
+  // Recomendación principal según cómo le fue.
+  let tip: string;
+  if (consultas === 0 && vistas >= 20) {
+    tip = "Tuviste visitas pero todavía ninguna consulta: puede que el precio esté alto o falten fotos. Es buen momento para ajustar el aviso.";
+  } else if (vistas < 20) {
+    tip = "Tu aviso tuvo pocas visitas: compartí el flyer por WhatsApp y redes para llegar a más interesados.";
+  } else {
+    tip = "Mantené el título y las fotos al día para seguir atrayendo consultas.";
+  }
+
+  const boton = `
+    <div style="margin:20px 0">
+      <a href="${renovarUrl}" style="display:inline-block;background:#45b649;color:#fff;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px">
+        Renovar gratis 90 días más →
+      </a>
+    </div>`;
+
   await enviarEmail({
     to: val.user.email,
-    subject: `Tu publicación vence en ${dias} día${dias === 1 ? "" : "s"}`,
-    html: layout(`Tu publicación vence pronto ⏳`, `
-      <p>Tu empresa "${val.publicacion?.titulo}" seguirá visible ${dias} día${dias === 1 ? "" : "s"} más.</p>
-      <p>Si todavía no la vendiste, podés renovar la publicación desde tu panel.</p>`),
+    subject: `Tu publicación vence en ${dias} día${dias === 1 ? "" : "s"} · resumen y renovación`,
+    html: layout(`Tu publicación vence en ${dias} día${dias === 1 ? "" : "s"} ⏳`, `
+      <p>Tu empresa "<strong>${pub.titulo}</strong>" seguirá visible <strong>${dias} día${dias === 1 ? "" : "s"}</strong> más en NexoDirecto.</p>
+      <p style="margin:16px 0 6px;font-weight:700">Cómo le fue a tu publicación</p>
+      <table style="width:100%;font-size:14px;border-collapse:collapse">
+        <tr><td style="color:#607083;padding:4px 0">👁️ La vieron</td><td style="text-align:right;font-weight:700">${vistas} persona${vistas === 1 ? "" : "s"}</td></tr>
+        <tr><td style="color:#607083;padding:4px 0">✉️ Consultas recibidas</td><td style="text-align:right;font-weight:700">${consultas}</td></tr>
+      </table>
+      <p style="background:#f8fafc;border-radius:8px;padding:12px;margin-top:14px">💡 ${tip}</p>
+      <p>Si todavía no la vendiste, podés <strong>renovarla gratis</strong> con un clic y sigue publicada 90 días más:</p>
+      ${boton}
+      <p style="color:#607083;font-size:12px">Si ya vendiste o no querés renovar, no hace falta que hagas nada: el aviso se da de baja solo.</p>`),
   });
 }
