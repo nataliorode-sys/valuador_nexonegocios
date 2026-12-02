@@ -108,8 +108,16 @@ export default async function VencimientoPanel({
                   <td className={`px-3 py-2 ${e.cls}`}>{e.txt}</td>
                   <td className="px-3 py-2 text-center text-slate-600">{p.vistas}</td>
                   <td className="px-3 py-2 text-center text-slate-600">{p._count.leads}</td>
-                  <td className="px-3 py-2 text-center">{p.fechaAviso10 ? <span className="text-emerald-700">✅ {fdate(p.fechaAviso10)}</span> : <span className="text-slate-300">—</span>}</td>
-                  <td className="px-3 py-2 text-center">{p.fechaAviso1 ? <span className="text-emerald-700">✅ {fdate(p.fechaAviso1)}</span> : <span className="text-slate-300">—</span>}</td>
+                  <td className="px-3 py-2 text-center">
+                    {p.fechaAviso10 ? <span className="text-emerald-700">✅ {fdate(p.fechaAviso10)}</span>
+                      : p.avisoVencimiento >= 90 ? <span className="text-emerald-700">✅ enviado</span>
+                      : <span className="text-slate-300">—</span>}
+                  </td>
+                  <td className="px-3 py-2 text-center">
+                    {p.fechaAviso1 ? <span className="text-emerald-700">✅ {fdate(p.fechaAviso1)}</span>
+                      : p.avisoVencimiento >= 99 ? <span className="text-emerald-700">✅ enviado</span>
+                      : <span className="text-slate-300">—</span>}
+                  </td>
                   <td className="px-3 py-2">
                     {p.renovaciones > 0
                       ? <span className="text-emerald-700">Sí{p.renovaciones > 1 ? ` ×${p.renovaciones}` : ""} · {fdate(p.fechaUltimaRenovacion)}</span>
