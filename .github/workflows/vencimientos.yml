@@ -1,0 +1,33 @@
+name: Avisos de vencimiento
+
+# Llama una vez por día al endpoint que:
+#  - avisa a los dueños 10 días y 1 día antes de vencer (con resumen + link de renovación),
+#  - marca como VENCIDA las publicaciones ya expiradas.
+#
+# Requiere estos Secrets en el repo (Settings → Secrets and variables → Actions):
+#   APP_URL      → https://nexodirecto.nexonegocios.com.ar  (sin barra final)
+#   CRON_SECRET  → el mismo valor cargado en la variable CRON_SECRET de Railway
+#
+# El endpoint solo acepta el secreto por header (nunca por query string).
+
+on:
+  schedule:
+    - cron: "0 12 * * *" # 12:00 UTC ≈ 09:00 AR, todos los días
+  workflow_dispatch: {} # permite dispararlo a mano desde la pestaña Actions
+
+jobs:
+  vencimientos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar cron de vencimientos
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o /tmp/resp.json -w "%{http_code}" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            "${APP_URL%/}/api/cron/vencimientos")
+          echo "HTTP ${code}"
+          cat /tmp/resp.json; echo
+          test "$code" = "200"
