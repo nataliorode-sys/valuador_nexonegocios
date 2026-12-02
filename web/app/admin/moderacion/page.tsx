@@ -108,7 +108,10 @@ export default async function ModeracionPage() {
           </form>
         </div>
       </div>
-      <h1 className="text-2xl font-bold text-nexo">Moderación · cola de revisión</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-nexo">Moderación · cola de revisión</h1>
+        <Link href="/admin/vencimiento" className="text-sm text-slate-500 underline hover:text-nexo">Preview de vencimiento</Link>
+      </div>
       <p className="mt-1 text-sm text-slate-500">{pendientes.length} publicación(es) esperando aprobación.</p>
 
       {pendientes.length === 0 && (

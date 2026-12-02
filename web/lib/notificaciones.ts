@@ -87,16 +87,19 @@ export async function notificarPagoAprobado(valuacionId: string): Promise<void> 
 }
 
 /**
- * Aviso de vencimiento (día 90 = 10 días restantes, día 99 = 1 día). Incluye un
- * resumen de desempeño (vistas + consultas), recomendaciones y un botón para
- * renovar la publicación gratis en un clic (token firmado, sin login).
+ * Construye el correo de aviso de vencimiento (sin enviarlo). Se usa tanto para
+ * el envío real como para el preview de admin, así lo que se ve es idéntico a lo
+ * que se manda. Incluye resumen de desempeño, recomendación y botón de renovación.
  */
-export async function notificarVencimiento(valuacionId: string, dias: number): Promise<void> {
+export async function construirCorreoVencimiento(
+  valuacionId: string,
+  dias: number,
+): Promise<{ to: string; subject: string; html: string } | null> {
   const val = await prisma.valuacion.findUnique({
     where: { id: valuacionId },
     include: { user: true, publicacion: { include: { _count: { select: { leads: true } } } } },
   });
-  if (!val || !val.publicacion) return;
+  if (!val || !val.publicacion) return null;
   const pub = val.publicacion;
   const vistas = pub.vistas;
   const consultas = pub._count.leads;
@@ -121,7 +124,7 @@ export async function notificarVencimiento(valuacionId: string, dias: number): P
       </a>
     </div>`;
 
-  await enviarEmail({
+  return {
     to: val.user.email,
     subject: `Tu publicación vence en ${dias} día${dias === 1 ? "" : "s"} · resumen y renovación`,
     html: layout(`Tu publicación vence en ${dias} día${dias === 1 ? "" : "s"} ⏳`, `
@@ -135,5 +138,14 @@ export async function notificarVencimiento(valuacionId: string, dias: number): P
       <p>Si todavía no la vendiste, podés <strong>renovarla gratis</strong> con un clic y sigue publicada 90 días más:</p>
       ${boton}
       <p style="color:#607083;font-size:12px">Si ya vendiste o no querés renovar, no hace falta que hagas nada: el aviso se da de baja solo.</p>`),
-  });
+  };
+}
+
+/**
+ * Aviso de vencimiento (día 90 = 10 días restantes, día 99 = 1 día). Envía el
+ * correo construido por construirCorreoVencimiento.
+ */
+export async function notificarVencimiento(valuacionId: string, dias: number): Promise<void> {
+  const correo = await construirCorreoVencimiento(valuacionId, dias);
+  if (correo) await enviarEmail(correo);
 }
