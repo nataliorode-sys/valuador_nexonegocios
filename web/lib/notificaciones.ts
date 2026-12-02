@@ -131,7 +131,7 @@ export async function construirCorreoVencimiento(
       <p>Tu empresa "<strong>${pub.titulo}</strong>" seguirá visible <strong>${dias} día${dias === 1 ? "" : "s"}</strong> más en NexoDirecto.</p>
       <p style="margin:16px 0 6px;font-weight:700">Cómo le fue a tu publicación</p>
       <table style="width:100%;font-size:14px;border-collapse:collapse">
-        <tr><td style="color:#607083;padding:4px 0">👁️ La vieron</td><td style="text-align:right;font-weight:700">${vistas} persona${vistas === 1 ? "" : "s"}</td></tr>
+        <tr><td style="color:#607083;padding:4px 0">👁️ Entraron a tu publicación</td><td style="text-align:right;font-weight:700">${vistas} ${vistas === 1 ? "visita" : "visitas"}</td></tr>
         <tr><td style="color:#607083;padding:4px 0">✉️ Consultas recibidas</td><td style="text-align:right;font-weight:700">${consultas}</td></tr>
       </table>
       <p style="background:#f8fafc;border-radius:8px;padding:12px;margin-top:14px">💡 ${tip}</p>

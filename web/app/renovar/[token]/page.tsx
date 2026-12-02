@@ -68,7 +68,7 @@ export default async function RenovarPage({ params }: { params: Promise<{ token:
         <div className="mt-6 grid grid-cols-2 gap-4">
           <div className="rounded-xl border border-slate-200 bg-white p-4 text-center">
             <div className="text-3xl font-bold text-nexo">{vistas}</div>
-            <div className="text-xs text-slate-500">personas vieron tu aviso</div>
+            <div className="text-xs text-slate-500">{vistas === 1 ? "visita" : "visitas"} a tu publicación</div>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-4 text-center">
             <div className="text-3xl font-bold text-nexo">{consultas}</div>
